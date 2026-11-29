@@ -230,7 +230,9 @@ async def test_c11_charges_the_capacity_fee_per_kwh_in_its_hours(stored, real_en
     """C11: capacity fee on kWh drawn 7–22 on working days, fixed fee per kW of power.
 
     The fee shows in its own zone and in the distribution total; the household
-    flat rate stays at zero, and the tariff's own trade fee is charged.
+    flat rate stays at zero, and the tariff's own trade fee is charged.  The
+    operator stopped charging the subscription on 1 October 2026, so November
+    has none (enea_prices v0.8.0).
     """
     prices = importlib.import_module("custom_components.enea_prices")
     tariff = prices.build_tariff("C11", None, 10.0)
@@ -252,6 +254,7 @@ async def test_c11_charges_the_capacity_fee_per_kwh_in_its_hours(stored, real_en
     assert bill.fixed_network_netto == 74.10
     assert bill.fixed_capacity_netto == 0.0
     assert bill.trade_fee_netto == 35.00
+    assert bill.fixed_subscription_netto == 0.0
     variable = sum(
         sum(by_zone.values())
         for by_zone in (
@@ -259,7 +262,7 @@ async def test_c11_charges_the_capacity_fee_per_kwh_in_its_hours(stored, real_en
             bill.oze_by_zone_netto, bill.cogeneration_by_zone_netto,
         )
     )
-    assert bill.distribution_netto == round(variable + 21.94 + 74.10 + 3.84, 2)
+    assert bill.distribution_netto == round(variable + 21.94 + 74.10, 2)
 
     attrs = EneaBillSensor.extra_state_attributes.fget(
         type("S", (), {"coordinator": type("C", (), {"bill_estimates": {"k": bill}})(), "_bill_key": "k"})()

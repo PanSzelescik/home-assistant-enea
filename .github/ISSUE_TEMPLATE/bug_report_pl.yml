@@ -28,7 +28,7 @@ body:
     id: integration_version
     attributes:
       label: Wersja integracji Enea Licznik
-      description: HACS → Enea Licznik
+      description: Ustawienia → Marketplace → Enea Licznik
       placeholder: "np. 1.9.1"
     validations:
       required: true

@@ -28,7 +28,7 @@ body:
     id: integration_version
     attributes:
       label: Enea Licznik Version
-      description: HACS → Enea Licznik
+      description: Settings → Marketplace → Enea Licznik
       placeholder: "e.g. 1.9.1"
     validations:
       required: true

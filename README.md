@@ -9,23 +9,26 @@ Pozwala na monitorowanie danych licznika bezpośrednio z Portalu Odbiorcy Enea.
 - Zweryfikowane konto na [portalodbiorcy.operator.enea.pl](https://portalodbiorcy.operator.enea.pl/)
 - Licznik zdalnego odczytu (AMI) od Enea Operator
 
+<!-- ha-marketplace:exclude-start -->
 ## Instalacja
 
-### Przez HACS (zalecane)
+### Przez Marketplace (zalecane)
 
-[![Otwórz w HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PanSzelescik&repository=home-assistant-enea)
+[![Otwórz w Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PanSzelescik&repository=home-assistant-enea&category=integration)
 
-Integracja jest dostępna w domyślnym katalogu HACS — nie trzeba dodawać własnego repozytorium:
+Marketplace jest wbudowany w Home Assistant od wersji 2026.11. Integracja jest w jego domyślnym katalogu — nie trzeba dodawać własnego repozytorium:
 
-1. Kliknij przycisk powyżej lub otwórz HACS → **Integracje** i wyszukaj **Enea Licznik**
-2. Kliknij **Pobierz**
-3. Uruchom ponownie Home Assistant
+1. Kliknij przycisk powyżej lub otwórz **Ustawienia → Marketplace** i wyszukaj **Enea Licznik**
+2. Kliknij **Zainstaluj** — Home Assistant od razu przejdzie do konfiguracji
+
+Starszy Home Assistant (przed 2026.11) ma w tym miejscu HACS: [otwórz integrację w HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=PanSzelescik&repository=home-assistant-enea&category=integration), kliknij **Pobierz** i uruchom ponownie Home Assistant.
 
 ### Ręczna instalacja
 
 1. Pobierz zawartość folderu `custom_components/enea/` z tego repozytorium
 2. Skopiuj go do `<config_dir>/custom_components/enea/`
 3. Uruchom ponownie Home Assistant
+<!-- ha-marketplace:exclude-end -->
 
 ## Konfiguracja
 

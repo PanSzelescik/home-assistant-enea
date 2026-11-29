@@ -25,7 +25,8 @@ jobs:
         with:
           ref: ${{ env.TAG }}
 
-      # HACS installs the zip from the release, so its manifest has to carry the release's version.
+      # The Marketplace (HACS before HA 2026.11) installs the zip from the release,
+      # so its manifest has to carry the release's version.
       - name: Check the manifest version
         run: |
           version=$(jq -r .version custom_components/enea/manifest.json)
@@ -34,7 +35,7 @@ jobs:
             exit 1
           fi
 
-      # HACS unpacks the zip straight into custom_components/enea/.
+      # The Marketplace unpacks the zip straight into custom_components/enea/.
       - name: Zip the integration
         working-directory: custom_components/enea
         run: zip -r "$GITHUB_WORKSPACE/enea.zip" . -x '*__pycache__*'

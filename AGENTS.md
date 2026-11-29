@@ -48,7 +48,7 @@ custom_components/enea/
 ├── diagnostics.py   — async_get_config_entry_diagnostics (z wymuszonym odświeżeniem): stan koordynatora (`diagnostics_state()`: m.in. ostatnie uruchomienie i błąd kroku statystyk, dni wypełnione zerami od restartu, wiadomości: `EneaNotifications.diagnostics()` — ostatni sprawdzony dzień, liczba widzianych, pokazanych i czekających na „przeczytane”, błąd; bez treści), stany encji (`_entity_states`, kluczowane kluczem encji, nie `entity_id` — ten zawiera PPE; bez `friendly_name`; stan i atrybuty sensora adresu ukryte), instalacja (`installation`: wartości wykryte przez `DetectedInstallation` ze źródłami vs ustawione w enea_prices), konfiguracja enea_prices z zasięgiem tabeli taryf (`_prices_coverage`: `covered_until`, okresy), przegląd statystyk (`async_statistics_overview`, ID zamaskowane) i dane z dashboardu (`billingWeekData` tylko z energią czynną, `measurementId` 1/2); TO_REDACT + _redact_meter_data ukrywają dane logowania, adres, numer PPE, `meter_id`, `id`/`name` na najwyższym poziomie oraz `id` w `meters[]`/`agreements[]`, `serialNumber`, `agreementNumber` (ID i nazwy stref zostają). HA sam dokłada wersje HA i integracji, strefę czasową i otwarte zgłoszenia z Napraw
 ├── services.yaml    — definicja akcji "refresh" i "backfill"
 ├── const.py         — DOMAIN, URLs, klucze konfiguracji, stałe statystyk, stałe kosztów (ENEA_PRICES_DOMAIN, UNIT_COST, COST_ZONE_DISPLAY, VAT_RATE, BILL_KEY_*)
-├── manifest.json    — metadane integracji (wymagane przez HA/HACS/hassfest)
+├── manifest.json    — metadane integracji (wymagane przez HA/Marketplace/hassfest)
 └── translations/
     ├── en.json      — angielski (kopia strings.json)
     └── pl.json      — polski
@@ -522,7 +522,7 @@ Przy zmianie struktury danych w `ConfigEntry` (klucze w `entry.data`):
    gh release create vX.Y.Z --title "vX.Y.Z" --generate-notes
    ```
    Flaga `--generate-notes` automatycznie generuje changelog z commitów od poprzedniego tagu.
-6. Workflow `release.yaml` dołącza do wydania `enea.zip` (zawartość `custom_components/enea/`). HACS instaluje z niego integrację (`zip_release` w `hacs.json`) i liczy jego pobrania. Workflow kończy się błędem, gdy `version` w `manifest.json` nie odpowiada tagowi — wtedy popraw wersję i uruchom go ręcznie (`gh workflow run release.yaml -f tag=vX.Y.Z`).
+6. Workflow `release.yaml` dołącza do wydania `enea.zip` (zawartość `custom_components/enea/`). Marketplace (przed HA 2026.11 HACS) instaluje z niego integrację (`zip_release` w `hacs.json`) i liczy jego pobrania. Workflow kończy się błędem, gdy `version` w `manifest.json` nie odpowiada tagowi — wtedy popraw wersję i uruchom go ręcznie (`gh workflow run release.yaml -f tag=vX.Y.Z`).
 
 ## Testy na prawdziwych danych
 
@@ -551,7 +551,7 @@ Nowy zrzut: zapisz odpowiedź w `data/`, uruchom `uv run python scripts/anonymiz
 - `tests.yaml` — pytest z pokryciem oraz `ruff check` (reguły w `[tool.ruff]` w `pyproject.toml`; `ruff format` nieużywany). Importy fixture'ów pytest oznaczaj `# noqa: F401`, bo `ruff check --fix` je usuwa
 - `hacs.yaml` — walidacja przez `hacs/action@main` (push, PR, codziennie)
 - `hassfest.yaml` — walidacja `manifest.json` przez `home-assistant/actions/hassfest@master`
-- `release.yaml` — po opublikowaniu wydania dołącza do niego `enea.zip` dla HACS
+- `release.yaml` — po opublikowaniu wydania dołącza do niego `enea.zip` dla Marketplace
 
 ## Testowanie lokalne
 

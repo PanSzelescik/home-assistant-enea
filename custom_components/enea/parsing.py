@@ -170,10 +170,26 @@ def strip_pre_assembly_slots(
     (slot_start_dt, derived from integrationEnd) rather than timeId, so it
     stays correct even if the meter was assembled on a DST transition day.
     Example: assembly at 12:13 → keep slots starting 12:00 onwards.
+
+    The hours before the assembly are the previous meter's.  A meter without
+    remote reading (MT174) leaves only zeros there, which are not consumption,
+    so they go.  A remote-read one (#66: replaced by another smart meter) leaves
+    its real readings — the same point of delivery's energy, without which the
+    day would come up short — so when any slot before the assembly, in any of
+    the day's series, has a non-zero value, the day is kept whole: the zeros of
+    such a meter are real zeros.
     """
     if assembly is None or day != assembly.date():
         return day_data
     cutoff = assembly.replace(minute=0, second=0, microsecond=0)
+    if any(
+        item.get("value")
+        for api_response in day_data.values()
+        for entry in api_response.get("values", [])
+        if slot_start_dt(entry) < cutoff
+        for item in entry.get("items", [])
+    ):
+        return day_data
     return {
         key: {
             **api_response,
@@ -213,7 +229,8 @@ def assemble_days(
 
     Days before the assembly of the active meter belong to the meters before
     it and are dropped; on the assembly day itself the hours before the
-    assembly are (strip_pre_assembly_slots).
+    assembly are too, unless the previous meter left real readings there
+    (strip_pre_assembly_slots).
 
     Args:
         responses: Statistic key → raw range response, for every measurement

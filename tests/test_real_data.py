@@ -10,6 +10,7 @@ numbers written down here.
 from __future__ import annotations
 
 import asyncio
+import copy
 import re
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
@@ -187,6 +188,47 @@ def test_assembly_day_keeps_the_hour_of_the_installation_onwards():
     first_items = first_day["values"][0]["items"]
     assert [item["status"] for item in first_items if item["value"] is not None] == [2]
     assert sum(item["value"] or 0.0 for item in first_items) > 0
+
+
+def test_assembly_day_keeps_the_readings_of_a_replaced_smart_meter():
+    """A remote-read meter replaced by another leaves real readings before the assembly (#66).
+
+    The saved assembly day is the MT174's zeros, so the hours before 12:00 get
+    readings here, as the previous smart meter would have sent them; one hour
+    stays zero.  They are the same point of delivery's energy, so the whole
+    day is imported — the zero hour too, and in the series whose own hours
+    before the assembly are all zeros, because it is a property of the meter.
+    """
+    assembly = _assembly()
+    response = load_portal_fixture(LONG_RANGE)
+    old_meter_read = copy.deepcopy(response)
+    readings = 0.0
+    for entry in old_meter_read["valuesToTable"]:
+        start = slot_start_dt(entry)
+        if start.date() == assembly.date() and start.hour < assembly.hour:
+            for item in entry["items"]:
+                if item["value"] is not None and start.hour != 3:
+                    item["value"] = 0.25
+                    readings += 0.25
+
+    days, _ = assemble_days(
+        {STAT_KEY_ENERGY_CONSUMED: old_meter_read, STAT_KEY_ENERGY_RETURNED: response},
+        today=SAVED_ON, assembly=assembly,
+    )
+
+    assert days[0][0] == assembly.date()
+    for key in (STAT_KEY_ENERGY_CONSUMED, STAT_KEY_ENERGY_RETURNED):
+        assert [hour.hour for hour in _hours(days[0][1][key])] == list(range(24)), key
+    day = days[0][1][STAT_KEY_ENERGY_CONSUMED]
+    stripped, _ = assemble_days({STAT_KEY_ENERGY_CONSUMED: response}, today=SAVED_ON, assembly=assembly)
+    total = sum(item["value"] or 0.0 for entry in day["values"] for item in entry["items"])
+    new_meter = sum(
+        item["value"] or 0.0
+        for entry in stripped[0][1][STAT_KEY_ENERGY_CONSUMED]["values"]
+        for item in entry["items"]
+    )
+    assert readings == pytest.approx(11 * 0.25)
+    assert total == pytest.approx(new_meter + readings)
 
 
 @pytest.mark.parametrize("today,last_day,zero_filled", [

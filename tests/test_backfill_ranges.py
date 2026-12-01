@@ -104,18 +104,25 @@ async def test_range_uses_complete_response_and_keeps_zone_names(coord, primary,
 @pytest.mark.parametrize("day", [date(2026, 6, 1), date(2026, 3, 29), date(2026, 10, 25)],
                          ids=["ordinary", "spring", "autumn"])
 async def test_assembly_clamps_range_and_keeps_hour_containing_installation(coord, day):
-    """Pre-installation slots are removed using timestamps, not ordinal timeId."""
+    """Pre-installation slots are removed using timestamps, not ordinal timeId.
+
+    Before the installation they read zero, as after an old meter without
+    remote reading — real readings there would keep them (#66).
+    """
     coord._assembly_datetime = datetime.combine(day, time(12, 13), dt_util.DEFAULT_TIME_ZONE)
     next_day = day + timedelta(days=1)
-    slots = _slots(day) + _slots(next_day)
-    coord.client.get_consumption_data_range.return_value = {"values": slots}
+    cutoff = datetime.combine(day, time(12), dt_util.DEFAULT_TIME_ZONE).timestamp()
+    old_meter = [
+        slot if slot["integrationEnd"] / 1000 - 3600 >= cutoff else _slots(day, 0.0)[index]
+        for index, slot in enumerate(_slots(day))
+    ]
+    coord.client.get_consumption_data_range.return_value = {"values": old_meter + _slots(next_day)}
 
     result = await coord._fetch_days_forward(day - timedelta(days=400), next_day)
 
     coord.client.get_consumption_data_range.assert_awaited_once_with(
         12345, day, next_day, MeasurementType.ENERGY_CONSUMED, Resolution.MIN_60, None,
     )
-    cutoff = datetime.combine(day, time(12), dt_util.DEFAULT_TIME_ZONE).timestamp()
     assert [d for d, _ in result] == [day, next_day]
     assert [slot["integrationEnd"] / 1000 - 3600 for slot in result[0][1]["energy_consumed"]["values"]] == [
         cutoff + hour * 3600 for hour in range(12)

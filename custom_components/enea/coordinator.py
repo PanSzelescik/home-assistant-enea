@@ -955,7 +955,8 @@ class EneaUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         Skips days before the assembly date of the current meter.  On the assembly
         day itself, early-hour slots (before the assembly hour) are stripped by
-        strip_pre_assembly_slots (parsing.py) so only new-meter data is imported.
+        strip_pre_assembly_slots (parsing.py) unless the previous meter left real
+        readings there.
 
         zero_fill_stale/grace_days/skip_leading_gaps/keys are forwarded to
         _fetch_range — see there.  Leading gaps are skipped only until a chunk

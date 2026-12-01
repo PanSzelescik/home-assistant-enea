@@ -64,7 +64,7 @@ Fotowoltaikę dodasz tak samo, jako **Energia zwrócona**: `enea:{numer_PPE}_ene
 
 Gdy Portal Odbiorcy Enea nie opublikuje danych za jakiś dzień (zdarza się rzadko), integracja
 czeka 3 dni, a potem wpisuje dla niego zerowe zużycie, żeby nie zaburzyć kolejnych dni. Jeśli
-dane pojawią się później, popraw ten dzień akcją [`enea.backfill`](#uzupełnianie-historii).
+dane pojawią się później, popraw ten dzień akcją [`enea.backfill`](#akcje).
 
 ## Koszty i szacowany rachunek
 
@@ -142,12 +142,9 @@ Uruchomisz je w **Narzędzia deweloperskie → Akcje**. Bez wybranego urządzeni
 wszystkich licznikach.
 
 - **`enea.refresh`** — pobiera dane od razu, bez czekania na odświeżenie.
-
-### Uzupełnianie historii
-
-**`enea.backfill`** pobiera statystyki za wybrany okres od nowa: podaj datę początkową
-i końcową albo liczbę dni wstecz (1–365). Bez parametrów — ostatnie 30 dni. Użyj, gdy chcesz
-poprawić dni wypełnione zerami albo koszty sprzed zmiany cen.
+- **`enea.backfill`** — pobiera statystyki za wybrany okres od nowa: podaj datę początkową
+  i końcową albo liczbę dni wstecz (1–365); bez parametrów — ostatnie 30 dni. Użyj, gdy chcesz
+  poprawić dni wypełnione zerami albo koszty sprzed zmiany cen.
 
 ## Gdy coś nie działa
 

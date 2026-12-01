@@ -2,6 +2,7 @@
   "domain": "enea",
   "name": "Enea Licznik",
   "after_dependencies": ["enea_prices"],
+  "categories": ["energy.meters_monitoring"],
   "codeowners": ["@PanSzelescik"],
   "config_flow": true,
   "dependencies": ["recorder"],

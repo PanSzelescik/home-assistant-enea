@@ -170,7 +170,7 @@ Jak uruchomić testy i przygotować pull request — zob. [CONTRIBUTING.md](CONT
 
 Inspirowane integracją [Tauron AMIplus](https://github.com/PiotrMachowski/Home-Assistant-custom-components-Tauron-AMIplus) autorstwa [@PiotrMachowski](https://github.com/PiotrMachowski).
 
-Napisane przy pomocy [Claude Code](https://claude.ai/claude-code).
+Napisane przy pomocy [Claude Code](https://claude.com/product/claude-code).
 
 ## Prawa autorskie
 

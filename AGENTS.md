@@ -17,6 +17,8 @@
 - **Platformy deklarują `PARALLEL_UPDATES = 0`**, a encje spoza koordynatora (`EneaBillDateEntity`) mają `_attr_should_poll = False` — domyślnie HA odpytywałby je co 30 s.
 - **Nie twórz metod będących wyłącznie wrapperami** — jeśli metoda X robi tylko `return await self.Y()`, spłaszcz X i Y w jedną metodę. Wyjątek: gdy HA wymusza nazwę metody jako punkt wejścia (np. `async_step_reauth` z `entry_data`), użyj rozróżnienia po zawartości parametru zamiast tworzyć osobną metodę `_confirm`.
 
+- **README jest dla użytkownika**: po polsku, zwięźle — co integracja daje i co ma zrobić użytkownik. Szczegóły działania (formaty ID, atrybuty, zasady obliczeń, CI) trafiają do `AGENTS.md`, a instrukcje dla współtwórców (testy, pokrycie) do `CONTRIBUTING.md`. Sekcja instalacji jest między znacznikami `<!-- ha-marketplace:exclude-start/end -->` — Marketplace ma własny przycisk instalacji.
+
 ## Konwencje nazewnictwa
 
 - Zawsze używaj **"Portal Odbiorcy Enea"** (z wielkiej litery) — nigdy "portal Enea" ani "portal". Dotyczy tekstów UI, tłumaczeń, komentarzy i dokumentacji.

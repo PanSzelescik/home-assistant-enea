@@ -48,6 +48,10 @@ uv run --locked --group dev coverage report
 uv run --locked --group dev coverage html
 ```
 
+Workflow **Tests** robi ten sam pomiar dla pushy i pull requestów: podsumowanie jest w
+podsumowaniu joba, a raporty HTML i XML w artefakcie `coverage-report` (14 dni), także po
+porażce testów.
+
 Testy nie łączą się z Portalem Odbiorcy Enea i nie wymagają konta. Część z nich uruchamia
 prawdziwy Home Assistant (`tests/ha_instance.py`) z atrapą portalu, recordera i zegara.
 

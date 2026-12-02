@@ -421,6 +421,7 @@ Na razie wynik jest **tylko wyświetlany** w sensorze `billing_period_start` —
 Tworzone dynamicznie w `async_setup_entry` na podstawie `currentValues[]`. Sensory dla wyłączonego kierunku (`fetch_consumption=False` lub `fetch_generation=False` w options) nie są tworzone.
 - `consumption_total` / `generation_total` — sumy stref (statyczne)
 - `consumption_zone{i}` / `generation_zone{i}` — per strefa (dynamiczne, nazwy z `ppeZones[]` bez kodu OBIS — `zone_name`)
+- Atrybut `source` = `statistic_id` statystyki zewnętrznej z tą samą energią (`enea:..._energia_pobrana_dzien`). Panel energii od HA 2026.12 podpowiada każdą encję energii spoza dashboardu („N meters aren't in your energy dashboard yet”), ale pomija encję, której `source` już na nim jest — konwencja pomocników (`utility_meter`); listę odrzuconych frontend trzyma w danych użytkownika, integracja jej nie dotyka. Gdy użytkownik doda statystyki `enea:`, sensory przestają być podpowiadane. Raport diagnostyczny maskuje `source` (`mask_ppe`).
 
 ### Szacowanie rachunku (EneaBillSensor + EneaBillDateEntity, opcjonalne)
 Tworzone gdy `find_tariff_group` zwraca pasującą taryfę z `enea_prices`.

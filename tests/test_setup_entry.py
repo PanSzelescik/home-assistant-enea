@@ -121,6 +121,35 @@ async def test_setup_creates_the_meter_and_its_entities(hass, portal):
         assert hass.states.get(entity_id) is None
 
 
+async def test_energy_sensors_name_their_statistic_as_source(hass, portal, database):
+    """Every energy sensor points at the stored statistic with the same energy.
+
+    The energy dashboard (HA 2026.12) stops suggesting a sensor whose "source"
+    is already on it, so users adding the enea: statistics are not offered the
+    sensors as well.  The zone names of the dashboard and of the statistics
+    come from different endpoints; the ids must still meet.
+    """
+    entry = await _set_up(hass)
+
+    registry = er.async_get(hass)
+    sources = {
+        entity.unique_id.removeprefix(f"enea-{FAKE_PPE}-"): hass.states.get(
+            entity.entity_id
+        ).attributes.get("source")
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id)
+        if entity.unique_id.endswith(("_total", "_zone1", "_zone2"))
+    }
+    assert sources == {
+        "consumption_total": CONSUMED,
+        "consumption_zone1": f"{CONSUMED}_dzien",
+        "consumption_zone2": f"{CONSUMED}_noc",
+        "generation_total": f"enea:{FAKE_PPE}_energia_oddana",
+        "generation_zone1": f"enea:{FAKE_PPE}_energia_oddana_dzien",
+        "generation_zone2": f"enea:{FAKE_PPE}_energia_oddana_noc",
+    }
+    assert {CONSUMED, f"{CONSUMED}_dzien", f"{CONSUMED}_noc"} <= set(database.rows)
+
+
 async def test_reactive_energy_gets_no_sensors(hass, portal, caplog):
     """currentValues carrying reactive energy (3–6), here before energy returned (#61).
 
@@ -422,6 +451,8 @@ async def test_diagnostics_report_of_a_loaded_entry(hass):
     assert overview["enea:…1234_energia_pobrana"]["last_hour"].startswith(f"{YESTERDAY}T23:00")
     assert report["entities"]["tariff"]["state"] == "G12"
     assert report["entities"]["address"]["state"] == "**REDACTED**"
+    source = report["entities"]["consumption_zone1"]["attributes"]["source"]
+    assert source == "enea:…1234_energia_pobrana_dzien"
 
 
 async def _set_up_second(hass) -> Any:

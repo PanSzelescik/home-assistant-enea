@@ -61,6 +61,7 @@ from .const import (
 )
 from .coordinator import EneaUpdateCoordinator
 from .costs import find_tariff_group
+from .statistics import get_statistic_id
 
 # Home Assistant reads this from the platform module.  The entities take their
 # state from the coordinator and are never polled, so nothing has to be throttled.
@@ -344,6 +345,7 @@ async def async_setup_entry(
                 unique_key=f"{prefix}_total",
                 sensor_name=None,  # uses translation_key
                 translation_key=f"{prefix}_total",
+                statistic_name=f"Energia {type_label}",
             )
         )
 
@@ -351,6 +353,7 @@ async def async_setup_entry(
         for i, zone_label in enumerate(cv.get("ppeZones", []), start=1):
             zone_key = f"valueZone{i}"
             if cv.get(zone_key) is not None:
+                name = f"Energia {type_label} – {zone_name(zone_label)}"
                 sensors.append(
                     EneaEnergySensor(
                         coordinator=coordinator,
@@ -358,8 +361,9 @@ async def async_setup_entry(
                         measurement_id=measurement_id,
                         zone_key=zone_key,
                         unique_key=f"{prefix}_zone{i}",
-                        sensor_name=f"Energia {type_label} – {zone_name(zone_label)}",
+                        sensor_name=name,
                         translation_key=None,
+                        statistic_name=name,
                     )
                 )
 
@@ -456,7 +460,14 @@ class EneaStatisticsDateSensor(CoordinatorEntity[EneaUpdateCoordinator], SensorE
 
 
 class EneaEnergySensor(CoordinatorEntity[EneaUpdateCoordinator], SensorEntity):  # pyright: ignore[reportIncompatibleVariableOverride]
-    """Energy sensor for a specific measurement/zone of an Enea meter."""
+    """Energy sensor for a specific measurement/zone of an Enea meter.
+
+    The "source" attribute names the external statistic holding the same
+    energy hour by hour.  The energy dashboard (since HA 2026.12) suggests every
+    energy sensor not on it yet, except one whose source statistic already is —
+    the convention of helpers like utility_meter — so the sensors stop being
+    offered once the user has added the statistics they are meant to use.
+    """
 
     _attr_has_entity_name = True
     _attr_device_class = SensorDeviceClass.ENERGY
@@ -473,13 +484,18 @@ class EneaEnergySensor(CoordinatorEntity[EneaUpdateCoordinator], SensorEntity): 
         unique_key: str,
         sensor_name: str | None,
         translation_key: str | None,
+        statistic_name: str,
     ) -> None:
+        """Initialize an energy sensor reading one value of the dashboard."""
         super().__init__(coordinator)
         self._meter_code = meter_code
         self._measurement_id = measurement_id
         self._zone_key = zone_key
         self._attr_unique_id = f"enea-{meter_code}-{unique_key}"
         self._attr_device_info = _get_device_info(meter_code, coordinator.data)
+        self._attr_extra_state_attributes = {
+            "source": get_statistic_id(meter_code, statistic_name)
+        }
 
         if translation_key:
             self._attr_translation_key = translation_key

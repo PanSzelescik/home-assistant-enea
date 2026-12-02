@@ -42,7 +42,8 @@ def test_entities_follow_coordinator_updates() -> None:
         coordinator, "PPE", next(d for d in SENSOR_DESCRIPTIONS if d.key == "tariff")  # type: ignore[arg-type]
     )
     energy = EneaEnergySensor(
-        coordinator, "PPE", 1, "valueNoZones", "consumption_total", None, "consumption_total"  # type: ignore[arg-type]
+        coordinator, "PPE", 1, "valueNoZones", "consumption_total", None, "consumption_total",  # type: ignore[arg-type]
+        "Energia pobrana",
     )
     until = EneaStatisticsDateSensor(coordinator, "PPE")  # type: ignore[arg-type]
     link = EneaBinarySensor(coordinator, "PPE", BINARY_SENSOR_DESCRIPTIONS[0])  # type: ignore[arg-type]

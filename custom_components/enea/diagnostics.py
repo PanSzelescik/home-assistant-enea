@@ -10,6 +10,7 @@ from homeassistant.helpers import entity_registry as er
 
 from . import EneaConfigEntry
 from .billing import find_prices_config
+from .connector import mask_ppe
 from .const import (
     CONF_METER_ID,
     CONF_METER_NAME,
@@ -71,7 +72,8 @@ def _entity_states(hass: HomeAssistant, entry: EneaConfigEntry) -> dict[str, Any
     """Return what Home Assistant shows for each entity of the entry.
 
     Keyed by the entity key rather than the entity id, which carries the PPE
-    number; the friendly name is left out for the same reason.  Comparing these
+    number; the friendly name is left out for the same reason, and the "source"
+    statistic id of the energy sensors is masked.  Comparing these
     states with the coordinator section shows at once when an entity does not
     follow its data.
     """
@@ -86,6 +88,8 @@ def _entity_states(hass: HomeAssistant, entry: EneaConfigEntry) -> dict[str, Any
             if state is not None
             else {}
         )
+        if isinstance(source := attributes.get("source"), str):
+            attributes["source"] = mask_ppe(source)
         entities[key] = {
             "domain": reg.domain,
             "disabled_by": reg.disabled_by.value if reg.disabled_by else None,

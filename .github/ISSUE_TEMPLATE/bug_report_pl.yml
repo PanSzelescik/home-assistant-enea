@@ -29,7 +29,7 @@ body:
     attributes:
       label: Wersja integracji Enea Licznik
       description: Ustawienia → Marketplace → Enea Licznik
-      placeholder: "np. 1.9.2"
+      placeholder: "np. 1.9.3"
     validations:
       required: true
 

@@ -18,7 +18,8 @@ messages in English and add a test that fails without your fix.*
   w zgłoszeniu — łatwiej ustalić podejście, zanim powstanie kod.
 
 Architektura, format API Portalu Odbiorcy Enea i powody wielu decyzji są opisane
-w [`AGENTS.md`](AGENTS.md). Zajrzyj tam przed zmianą w statystykach, kosztach lub rachunku.
+w [`AGENTS.md`](AGENTS.md) i w [`.claude/skills/`](.claude/skills/) (osobny plik na obszar). Zajrzyj tam przed zmianą
+w statystykach, kosztach lub rachunku.
 
 ## Środowisko
 

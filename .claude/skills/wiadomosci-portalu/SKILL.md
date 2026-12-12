@@ -1,0 +1,18 @@
+---
+name: wiadomosci-portalu
+description: Wiadomości konta z Portalu Odbiorcy Enea jako powiadomienia HA (notifications.py, EneaNotifications) — jedno zapytanie na konto, should_show, Store widzianych, odtwarzanie po restarcie, zamknięcie = przeczytanie. Użyj przy zmianie notifications.py albo opcji notifications.
+---
+
+# Wiadomości z Portalu Odbiorcy Enea
+
+`EneaNotifications` (`notifications.py`) zamienia nowe wiadomości **konta** na powiadomienia HA (`persistent_notification.async_create`). Jeden obiekt na konto, w `EneaAccount` obok wspólnego klienta (`hass.data[DOMAIN][username]`); koordynator dostaje go tylko przy włączonej opcji `notifications` (domyślnie tak). Wołane po kroku statystyk przy każdym odświeżeniu; w trakcie startu HA odraczane razem z nim (`_async_update_after_start`) — pierwsze sprawdzenie pobiera całą historię. Błąd nie psuje odświeżenia: `async_update` go łapie, loguje ostrzeżenie i trzyma w `error` (raport diagnostyczny: `notifications.error`; przy wyłączonej opcji `None`). Endpointy — skill `api-portalu`.
+
+- **Jedno zapytanie na konto**: `ppes` = ID wszystkich niewyłączonych wpisów konta z włączoną opcją (z `config_entries`, także niezaładowanych) + `-1`. Sprawdzenie pod `asyncio.Lock`; drugie w ciągu `NOTIFICATIONS_MIN_INTERVAL` (10 min) dla tych samych liczników jest pomijane. Nieudane nie liczy się do odstępu.
+- **Pierwsze sprawdzenie** (brak zapisu) albo licznik, o który konto jeszcze nie pytało (`meters` w zapisie), pobiera całą historię (`timeRange` 5) dla wszystkich liczników; **kolejne** — od ostatniego sprawdzonego dnia (włącznie) do dziś (`timeRange` 6). Przerwa w działaniu HA nie gubi wiadomości.
+- Powiadomienie dostaje tylko wiadomość widziana **pierwszy raz** i spełniająca `should_show`: po `expiryDate` — nigdy; `presentedAfterEveryLogin` — tak, nawet przeczytana; przeczytana (`isRead`) — nie; nieprzeczytana z `presentedAfterLogin` albo z `expiryDate` w przyszłości — tak; pozostałe — otrzymane najwyżej `NOTIFICATION_MAX_AGE` (30 dni) temu. Wszystkie pobrane ID trafiają do widzianych. Logowanie integracji (`/auth/login`) nie pokazuje okien `notificationsAfterLogin` ani niczego nie oznacza jako przeczytane.
+- Widziane ID, ostatni sprawdzony dzień, sprawdzane liczniki, **pokazane i niezamknięte** powiadomienia (`shown`: tytuł i tekst) oraz `read_to_send` są w `Store` `.storage/enea.notifications.{skrót}` — SHA-256 loginu po casefold (`storage_key`), bo login to e-mail. Usuwany w `async_remove_entry` z ostatnim wpisem konta.
+- **Powiadomienie wisi do zamknięcia.** HA trzyma powiadomienia tylko w pamięci, więc pierwsze `async_update` po starcie (`_async_load`) odtwarza wszystkie z `shown` — bez względu na `expiryDate`.
+- **Zamknięcie = przeczytanie.** Nasłuch `persistent_notification.async_register_callback`; `REMOVED` (także „zamknij wszystkie”) dla ID z `shown` przenosi wiadomość do `read_to_send` i wysyła `mark_notification_read`. Odmowa portalu zostawia ID w `read_to_send` — wysyłane przed każdym sprawdzeniem. Zatrzymanie HA nie wysyła `REMOVED`. Obserwator wyrejestrowywany (`unsubscribe`), gdy konto znika z `hass.data` albo dostaje nowego klienta. Wiadomość widziana przez dwa konta HA pokazuje raz, a zamknięcie oznacza ją w obu.
+- Przeczytanie w portalu nie zamyka powiadomienia w HA — sprawdzenia przyrostowe nie pobierają starszych dni.
+- ID powiadomienia: `enea_notification_{id wiadomości}` (`NOTIFICATION_ID`).
+- Tytuł: „Portal Odbiorcy Enea: {title}”. Treść: `content`, pod nią kursywą kategoria · data otrzymania (lokalna) · PPE z `ppeCodes`, a przy załączniku `📎 [fileName](strona Wiadomości)` — bez słów, więc bez tłumaczeń.

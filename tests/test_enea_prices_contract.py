@@ -256,8 +256,10 @@ async def test_a_c11_entry_gives_its_power_and_a_fee_per_kw(hass):
     cfg = find_prices_config(hass, "c11")
     assert cfg is not None
     assert cfg.contract_power == 10.0
+    # 7,41 zł/kW in 2026; the rate per kW changes with each year's tariff.
+    assert round(cfg.tariff.periods[0].monthly.get_network_fixed(cfg.phases), 2) == 74.10
     for period in cfg.tariff.periods:
-        assert round(period.monthly.get_network_fixed(cfg.phases), 2) == 74.10
+        assert period.monthly.get_network_fixed(cfg.phases) == period.monthly.network_fixed_per_kw * 10.0
         assert period.monthly.get_capacity(cfg.annual_kwh) == 0.0
 
 

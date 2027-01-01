@@ -54,7 +54,7 @@ async def test_dates_require_matching_loaded_prices(coordinator, tariff, loaded,
         "enea-590310600000001234-bill_last_reading",
     ]
     assert [entity.native_value for entity in entities] == [None, None]
-    assert all(entity.device_info["identifiers"] == {("enea", "590310600000001234")} for entity in entities)
+    assert all(entity.device_info.identifiers == {("enea", "590310600000001234")} for entity in entities)
 
 
 @pytest.mark.parametrize("key", ["bill_prev_reading", "bill_last_reading"])

@@ -41,7 +41,7 @@ async def _fix(hass, issue_id: str):
     issue = ir.async_get(hass).async_get_issue("enea", issue_id)
     assert issue is not None and issue.is_fixable
     flow = await async_create_fix_flow(hass, issue_id, issue.data)
-    flow.hass, flow.handler, flow.issue_id = hass, "enea", issue_id
+    flow.hass, flow.handler, flow.context = hass, "enea", {"issue_id": issue_id}
     assert (await flow.async_step_init())["type"] is FlowResultType.FORM
     return await flow.async_step_confirm({})
 

@@ -326,7 +326,7 @@ async def test_phases_fix_goes_through_the_real_reload(hass):
     assert issue is not None
 
     flow = await async_create_fix_flow(hass, issue_id, issue.data)
-    flow.hass, flow.handler, flow.issue_id = hass, "enea", issue_id
+    flow.hass, flow.handler, flow.context = hass, "enea", {"issue_id": issue_id}
     await flow.async_step_init()
     await flow.async_step_confirm({})
     await hass.async_block_till_done()

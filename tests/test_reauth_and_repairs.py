@@ -61,7 +61,7 @@ async def test_repair_writes_the_meters_value_into_enea_prices(hass, monkeypatch
     assert issue is not None and issue.is_fixable
 
     flow = await async_create_fix_flow(hass, issue_id, issue.data)
-    flow.hass, flow.handler, flow.issue_id = hass, "enea", issue_id
+    flow.hass, flow.handler, flow.context = hass, "enea", {"issue_id": issue_id}
     form = await flow.async_step_init()
     assert form["type"] == "form"
     result = await flow.async_step_confirm({})

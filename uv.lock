@@ -978,7 +978,7 @@ wheels = [
 
 [[package]]
 name = "home-assistant-enea"
-version = "1.9.3"
+version = "1.9.4"
 source = { virtual = "." }
 
 [package.dev-dependencies]
